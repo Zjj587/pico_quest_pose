@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
 # install_pico.sh
-# Sets up the gear_sonic_teleop venv for PICO VR teleop on any x86_64 or arm64
-# machine (desktop, laptop, or G1 onboard).
+# Sets up a lightweight PICO pose reader venv. It only installs the Python
+# runtime dependencies needed by gear_sonic/scripts/pico_raw_pose_reader.py:
+# numpy and xrobotoolkit_sdk. ROS/RViz and XRoboToolkit PC Service are system
+# dependencies and should be installed/sourced separately.
 # Usage:  bash install_scripts/install_pico.sh   (run from repo root)
 
 set -euo pipefail
@@ -49,13 +51,13 @@ cd "$REPO_ROOT"
 echo "[INFO] Removing old .venv_teleop (if present) …"
 rm -rf .venv_teleop
 
-# ── 4. Create venv & install teleop extra ─────────────────────────────────────
+# ── 4. Create venv & install Python runtime dependency ───────────────────────
 echo "[INFO] Creating .venv_teleop with uv-managed Python 3.10 …"
-uv venv .venv_teleop --python "$MANAGED_PY" --prompt gear_sonic_teleop
+uv venv .venv_teleop --python "$MANAGED_PY" --prompt pico_pose
 # shellcheck disable=SC1091
 source .venv_teleop/bin/activate
-echo "[INFO] Installing gear_sonic[teleop] …"
-uv pip install -e "gear_sonic[teleop]"
+echo "[INFO] Installing numpy …"
+uv pip install "numpy==1.26.4"
 
 # ── 5. Install xrobotoolkit_sdk (CMake-based, not a pip package) ──────────────
 echo "[INFO] Installing XRoboToolkit SDK …"
@@ -93,28 +95,15 @@ fi
 
 uv pip install --no-build-isolation -e external_dependencies/XRoboToolkit-PC-Service-Pybind_X86_and_ARM64/
 
-# ── 6 & 7: sim extra + unitree_sdk2_python ────────────────────────────────────
-# On the onboard Jetson Orin (user==unitree + aarch64) these are not needed:
-#   • sim extra depends on mujoco which may lack aarch64 wheels
-#   • unitree_sdk2_python requires CycloneDDS C lib (already on the robot)
-# They are only installed on desktop / x86 dev machines.
-if [ "$ARCH" = "aarch64" ] && [ "$(whoami)" = "unitree" ]; then
-    echo "[SKIP] Skipping sim extra & unitree_sdk2_python (onboard Jetson Orin)"
-else
-    # ── 6. Install sim extra (for run_sim_loop.py / sim2sim testing)
-    echo "[INFO] Installing sim extra …"
-    uv pip install -e "gear_sonic[sim]"
-
-    # ── 7. Install unitree_sdk2_python (needed by the sim2sim bridge)
-    echo "[INFO] Installing unitree_sdk2_python …"
-    uv pip install -e external_dependencies/unitree_sdk2_python
-fi
-
 echo ""
 echo "══════════════════════════════════════════════════════════════"
 echo "  Setup complete!  Activate the venv with:"
 echo ""
 echo "    source .venv_teleop/bin/activate"
 echo ""
-echo "  You should see (gear_sonic_teleop) in your prompt."
+echo "  You should see (pico_pose) in your prompt."
+echo ""
+echo "  Installed in this venv:"
+echo "    - numpy"
+echo "    - xrobotoolkit_sdk"
 echo "══════════════════════════════════════════════════════════════"

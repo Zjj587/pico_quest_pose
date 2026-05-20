@@ -45,6 +45,18 @@ source .venv_teleop/bin/activate
 python gear_sonic/scripts/pico_raw_pose_reader.py --auto-start-service --service-script auto --ros-viz --ros-open-rviz
 ```
 
+`install_scripts/install_pico.sh` creates `.venv_teleop` with Python 3.10 and
+only installs the lightweight Python dependencies needed by the raw pose reader:
+`numpy` and `xrobotoolkit_sdk`. It does not install `gear_sonic[teleop]`,
+MuJoCo simulation dependencies, or Unitree SDK packages.
+
+ROS1/RViz visualization uses system ROS packages. Source your ROS environment
+before running the command above, for example:
+
+```bash
+source /opt/ros/noetic/setup.bash
+```
+
 If the service script is not installed at `/opt/apps/roboticsservice/runService.sh`,
 set it explicitly:
 
