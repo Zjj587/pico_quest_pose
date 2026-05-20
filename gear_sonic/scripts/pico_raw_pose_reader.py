@@ -109,7 +109,6 @@ def _discover_service_script(requested_path: str) -> str | None:
     candidates.extend(
         [
             "/opt/apps/roboticsservice/runService.sh",
-            "/media/zjj/Elements/CQU_ZJJ/XRoboToolkit-PC-Service/RoboticsService/Package/debPack/runService.sh",
             "/usr/local/bin/runService.sh",
         ]
     )
