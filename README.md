@@ -73,8 +73,8 @@ source /opt/ros/noetic/setup.bash
 ## Quest
 
 ```bash
-adb shell pm clear com.oculus.vrshell
-python oculus_reader/reader.py --rate 50
+adb shell pm clear com.oculus.vrshell # (optional)If the quest gets stuck, run
+python oculus_reader/reader.py --rate 50  # --rate: Output Trajectory Frequency HZ
 ```
 
 This reads Quest head/controller poses, publishes ROS1 visualization, and saves TUM
