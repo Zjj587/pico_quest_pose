@@ -21,6 +21,24 @@ trajectories by default.
 
 ## PICO
 
+### Environment
+
+The PICO reader needs two layers:
+
+- System service: official XRoboToolkit PC Service `.deb`
+- Python module: `xrobotoolkit_sdk` installed in the Python environment that runs `pico_raw_pose_reader.py`
+
+The `.deb` command below installs the system service only. It does not install
+the Python `xrobotoolkit_sdk` module.
+
+Recommended known-good Python side:
+
+- Python 3.10
+- `numpy==1.26.4`
+- `cmake`, `pybind11`, `setuptools` for building `xrobotoolkit_sdk`
+- ROS1 Noetic or compatible ROS1 Python packages if using `--ros-viz`
+  (`rospy`, `geometry_msgs`, `nav_msgs`, `tf2_ros`, `rviz`)
+
 Install the official XRoboToolkit PC Service first:
 
 ```bash
@@ -37,31 +55,43 @@ wget https://github.com/XR-Robotics/XRoboToolkit-PC-Service/releases/download/v1
 sudo apt install ./XRoboToolkit-PC-Service_1.0.0.0_arm64.deb
 ```
 
-Then run:
+If your current Python environment already matches the Python requirements,
+install only the Python SDK into that environment:
+
+```bash
+python -m pip install "numpy==1.26.4" cmake pybind11 setuptools
+export CMAKE_PREFIX_PATH="$(python -m pybind11 --cmakedir)"
+python -m pip install --no-build-isolation -e external_dependencies/XRoboToolkit-PC-Service-Pybind_X86_and_ARM64/
+```
+
+If your current Python environment does not match, create the lightweight venv:
 
 ```bash
 bash install_scripts/install_pico.sh
 source .venv_teleop/bin/activate
-python gear_sonic/scripts/pico_raw_pose_reader.py --auto-start-service --service-script auto --ros-viz --ros-open-rviz
 ```
 
 `install_scripts/install_pico.sh` creates `.venv_teleop` with Python 3.10 and
-only installs the lightweight Python dependencies needed by the raw pose reader:
-`numpy` and `xrobotoolkit_sdk`. It does not install `gear_sonic[teleop]`,
-MuJoCo simulation dependencies, or Unitree SDK packages.
-
-ROS1/RViz visualization uses system ROS packages. Source your ROS environment
-before running the command above, for example:
-
-```bash
-source /opt/ros/noetic/setup.bash
-```
+only installs `numpy` plus `xrobotoolkit_sdk`. It does not install
+`gear_sonic[teleop]`, MuJoCo simulation dependencies, or Unitree SDK packages.
 
 If the service script is not installed at `/opt/apps/roboticsservice/runService.sh`,
 set it explicitly:
 
 ```bash
 export XROBOTOOLKIT_SERVICE_SCRIPT=/path/to/runService.sh
+```
+
+For ROS1/RViz visualization, source your ROS environment before running:
+
+```bash
+source /opt/ros/noetic/setup.bash
+```
+
+Then run:
+
+```bash
+python gear_sonic/scripts/pico_raw_pose_reader.py --auto-start-service --service-script auto --ros-viz --ros-open-rviz
 ```
 
 This reads Pico headset/controller poses and publishes ROS1 pose/path/TF topics.
