@@ -1,0 +1,11 @@
+# Keep this bundle cloneable with plain Git. Large official installers, such
+# as XRoboToolkit PC Service deb packages, are downloaded from upstream instead
+# of being stored as Git LFS pointers in this repository.
+*.apk binary
+*.deb binary
+*.npy binary
+*.pt binary
+*.pth binary
+*.so binary
+*.dll binary
+*.lib binary
