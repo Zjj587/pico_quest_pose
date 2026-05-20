@@ -71,7 +71,7 @@ source /opt/ros/noetic/setup.bash
 ```
 
 ## Quest
-
+Connect using a USB 3.0 or higher data cable and:
 ```bash
 adb shell pm clear com.oculus.vrshell # (optional)If the quest gets stuck, run
 python oculus_reader/reader.py --rate 50  # --rate: Output Trajectory Frequency HZ
@@ -81,7 +81,7 @@ This reads Quest head/controller poses, publishes ROS1 visualization, and saves 
 trajectories by default.
 
 ## PICO
-
+Ensure that the Pico and the computer are on the same WIFI. Then locate the computer within the XRoboToolkit on your PICO device, click "Send" and run:
 ```bash
 python gear_sonic/scripts/pico_raw_pose_reader.py --auto-start-service --service-script auto --ros-viz --ros-open-rviz
 ```
