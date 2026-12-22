@@ -1,10 +1,24 @@
 # pico_quest_pose
 
-Quest + PICO pose-reading bundle.
+Record **Meta Quest or PICO headset and controller motion** as three TUM
+trajectories. Watch the head and each hand move in ROS1/RViz, then inspect the
+files offline. The headset supplies the tracking; this is a Python recorder,
+not a robot controller.
+
+| Hardware | Start here | Default files |
+| --- | --- | --- |
+| Meta Quest | [USB and ADB](#quest) | `trajectories/<session>_{hmd,left,right}.tum` |
+| PICO | [Install the service and SDK](#environment), then [connect over Wi-Fi](#pico) | `tum_trajectories_<session>/{head,left,right}.tum` |
+
+**First recording:** Move just the left controller, then the right, then the
+headset. Stop with Ctrl+C and [check the three tracks](#check-a-recording).
+No robot is needed for this test.
+
+[Quest reader](oculus_reader/reader.py) | [Quest data example](data_format.md) | [PICO reader](gear_sonic/scripts/pico_raw_pose_reader.py)
 
 ## Environment
 
-The PICO reader needs two layers:
+For PICO, start with these two dependencies:
 
 - System service: official XRoboToolkit PC Service `.deb`
 - Python module: `xrobotoolkit_sdk` installed in the Python environment that runs `pico_raw_pose_reader.py`
@@ -17,21 +31,28 @@ Recommended known-good Python side:
 - Python 3.10
 - numpy==1.26.4
 - cmake, pybind11, setuptools for building `xrobotoolkit_sdk`
-- ROS1 Noetic or compatible ROS1 Python packages if using `--ros-viz`
+- ROS1 Noetic or compatible ROS1 Python packages for the default PICO reader
   (`rospy`, `geometry_msgs`, `nav_msgs`, `tf2_ros`, `rviz`)
 
-Install the official XRoboToolkit PC Service first:
+Install **one** XRoboToolkit PC Service build for your system:
+
+**Ubuntu 22.04 x86_64**
 
 ```bash
-# Ubuntu 22.04 x86_64
 wget https://github.com/XR-Robotics/XRoboToolkit-PC-Service/releases/download/v1.0.0/XRoboToolkit_PC_Service_1.0.0_ubuntu_22.04_amd64.deb
 sudo apt install ./XRoboToolkit_PC_Service_1.0.0_ubuntu_22.04_amd64.deb
+```
 
-# Ubuntu 24.04 x86_64
+**Ubuntu 24.04 x86_64**
+
+```bash
 wget https://github.com/XR-Robotics/XRoboToolkit-PC-Service/releases/download/v1.0.0/XRoboToolkit_PC_Service_1.0.0_ubuntu_24.04_amd64.deb
 sudo apt install ./XRoboToolkit_PC_Service_1.0.0_ubuntu_24.04_amd64.deb
+```
 
-# ARM64
+**ARM64**
+
+```bash
 wget https://github.com/XR-Robotics/XRoboToolkit-PC-Service/releases/download/v1.0.0/XRoboToolkit-PC-Service_1.0.0.0_arm64.deb
 sudo apt install ./XRoboToolkit-PC-Service_1.0.0.0_arm64.deb
 ```
@@ -45,7 +66,8 @@ export CMAKE_PREFIX_PATH="$(python -m pybind11 --cmakedir)"
 python -m pip install --no-build-isolation -e external_dependencies/XRoboToolkit-PC-Service-Pybind_X86_and_ARM64/
 ```
 
-### or venv
+### Alternative: virtual environment
+
 If your current Python environment does not match, create the lightweight venv:
 
 ```bash
@@ -71,21 +93,53 @@ source /opt/ros/noetic/setup.bash
 ```
 
 ## Quest
-Connect using a USB 3.0 or higher data cable and:
+
+Connect the headset with a USB 3.0 or faster data cable, authorize USB
+debugging and check that `adb devices` lists it as `device`. The reader imports
+NumPy and `ppadb`. For the live view, source your ROS1 environment first.
+
 ```bash
-adb shell pm clear com.oculus.vrshell # (optional)If the quest gets stuck, run
-python oculus_reader/reader.py --rate 50  # --rate: Output Trajectory Frequency HZ
+python oculus_reader/reader.py --rate 50
 ```
 
-This reads Quest head/controller poses, publishes ROS1 visualization, and saves TUM
-trajectories by default.
+To record without ROS visualization, add `--no-ros-viz`. The reader saves
+trajectories on exit. A controller can have fewer samples than the headset if
+its pose is missing.
 
 ## PICO
-Ensure that the Pico and the computer are on the same WIFI. Then locate the computer within the XRoboToolkit on your PICO device, click "Send" and run:
+
+After [setup](#environment), connect the PICO and the computer to the same
+Wi-Fi network. In XRoboToolkit on the headset, select the computer, choose
+**Send**, and run the following from the repository root with ROS1 sourced:
+
 ```bash
 python gear_sonic/scripts/pico_raw_pose_reader.py --auto-start-service --service-script auto --ros-viz --ros-open-rviz
 ```
-This reads Pico headset/controller poses and publishes ROS1 pose/path/TF topics.
+
+This publishes ROS1 pose, path and TF topics.
+
+Wait for `Live Pico data stream detected.` before moving the devices. If you
+see `NO_DATA`, check the PC service and the selected computer on the headset.
+
+## Check a recording
+
+Check that each file contains pose rows. An empty file is not a recording.
+After a recording, run the matching check from the directory where you
+started the reader. Each command counts rows across matching sessions.
+
+```bash
+# Quest
+wc -l trajectories/*.tum
+```
+
+```bash
+# PICO
+wc -l tum_trajectories_*/*.tum
+```
+
+Compare the newest session with the motion you made. Both writers timestamp
+rows on the host. A requested loop rate is not a measured tracking frequency,
+and these files alone do not establish hardware synchronization or accuracy.
 
 ## Layout
 
